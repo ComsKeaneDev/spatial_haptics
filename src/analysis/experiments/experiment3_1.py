@@ -70,9 +70,6 @@ def plot_all(folders, labels, tstart, tend):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    # parser.add_argument("--parent_folder", help="Path to the directory containing frequency subfolders")
-    # parser.add_argument("--plot_individual", action="store_true",
-    #                     help="Analyze and print peak data for individual WAV files")
     parser.add_argument("--parent_folders",  nargs="+", required= True, help="Path to the directories containing frequency subfolders")
     parser.add_argument("--tstart", type=float, default=2.0)
     parser.add_argument("--tend", type=float, default=4.0)

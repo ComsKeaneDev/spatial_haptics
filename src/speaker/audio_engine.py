@@ -72,15 +72,15 @@ class MultiSpeakerAudioEngine:
             print(f"ERROR: Cannot validate device {self.device_id}: {e}")
             return False
 
-    def set_parameters(self, **kwargs):
-        """Set audio parameters."""
-        for key, value in kwargs.items():
-            if hasattr(self, key):
-                setattr(self, key, value)
-                if key == 'fade_duration':
-                    self.fade_len = int(value * self.sample_rate)
-            elif hasattr(self.spat_engine, key):
-                self.spat_engine.set_parameters(**{key: value})
+    # def set_parameters(self, **kwargs):
+    #     """Set audio parameters."""
+    #     for key, value in kwargs.items():
+    #         if hasattr(self, key):
+    #             setattr(self, key, value)
+    #             if key == 'fade_duration':
+    #                 self.fade_len = int(value * self.sample_rate)
+    #         elif hasattr(self.spat_engine, key):
+    #             self.spat_engine.set_parameters(**{key: value})
 
     def start_stream(self):
         """Start the PortAudio output stream cleanly."""

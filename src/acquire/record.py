@@ -1,7 +1,5 @@
 import sounddevice as sd
 from scipy.io.wavfile import write
-import numpy as np
-
 
 def record(duration, filename, samplerate=48000):
     device_id = None

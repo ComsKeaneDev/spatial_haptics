@@ -14,8 +14,6 @@ ild_exponent = 1.0
 
 def generate_tactile_tone(source_pos, freq, amp):
     """Generate a tactile tone (compatibility with original system)."""
-    # Update position for visualization
-
     # Use the global spatialiser if available
     if hasattr(generate_tactile_tone, 'spatialiser'):
         return generate_tactile_tone.spatialiser.audio_engine.generate_tone(source_pos, freq, amp)
