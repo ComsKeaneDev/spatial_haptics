@@ -1,5 +1,5 @@
 """
-Envelop Analysis (Hilbert Transform) over frequencies
+Envelop Analysis (Hilbert Transform) over frequencies (old version but keeps it for now)
 """
 
 from src.analysis.analysis import analyse_HT

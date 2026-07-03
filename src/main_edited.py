@@ -4,6 +4,7 @@ import threading
 import argparse
 from scipy.io.wavfile import write
 import time
+import os
 
 num_channels = 16
 haptic_device_id = 0
@@ -23,8 +24,16 @@ def generate_pure_sine(tone_duration, amp, freq, channel, sample_rate):
 
 # produce vibration
 def play_tone(signal, samplerate, device_id=None):
-    sd.play(signal, samplerate=samplerate, device=device_id)
-    sd.wait()
+    stream = sd.OutputStream(
+        samplerate=samplerate,
+        channels=signal.shape[1],
+        device=device_id,
+        dtype="float32"
+    )
+    stream.start()
+    stream.write(signal.astype(np.float32))
+    stream.stop()
+    stream.close()
 
 def find_h4():
     for i, dev in enumerate(sd.query_devices()):
@@ -41,17 +50,29 @@ def find_haptic_device():
     print("✗ MCHStreamer Lite TDM16 not connected.")
     return None
 
-def record(duration, filename, samplerate, channel, device_id):
+def record(duration, filename, samplerate, device_id):
+    recorded = []
+    def callback(indata, frames, time_info, status):
+        if status:
+            print(status)
+        recorded.append(indata.copy())
+    stream = sd.InputStream(
+        samplerate=samplerate,
+        channels= 1,
+        device=device_id,
+        dtype="float32",
+        callback=callback
+    )
     print("✓ Recording...")
-    audio = sd.rec(int(duration*samplerate),
-                   samplerate=samplerate,
-                   channels=channel,
-                   device=device_id,
-                   dtype="float32")
-    sd.wait()
+    t0 = time.perf_counter()
+    stream.start()
+    time.sleep(duration)
+    stream.stop()
+    stream.close()
+    audio = np.concatenate(recorded, axis=0)
+    t1 = time.perf_counter()
+    print(f"Recording lasted {t1 - t0:.3f} s")
     write(filename, samplerate, audio)
-    print(f"✓ Recording saved to {filename}")
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='Multi-Speaker Spatialiser with FIXED Device Selection')
@@ -64,12 +85,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     experiments = [
-        {"freq": 50, "amp": 0.2},
-        {"freq": 50, "amp": 0.4},
-        {"freq": 60, "amp": 0.2},
+        {"freq": 150, "amp": 0.4}
+        for _ in range(3)
     ]
 
-    for exp in experiments:
+    for i, exp in enumerate(experiments):
+        print("freq", exp["freq"], "amp", exp["amp"], "ch", args.channel)
         matrix = generate_pure_sine(
             tone_duration=args.duration,
             amp=float(exp["amp"]),
@@ -77,33 +98,40 @@ if __name__ == "__main__":
             channel=args.channel,
             sample_rate=args.samplerate
         )
+        # prepare to save files into a folder
+        folder = f"data/2July_b1/{exp["freq"]}Hz_amp{int(exp["amp"]*10)}"
+        if not os.path.exists(folder):
+            os.makedirs(folder)
+        filename = os.path.join(
+            folder,
+            f"{exp['freq']}Hz_amp{int(exp['amp'] * 10)}_rep{i}.wav"
+        )
 
-        filename = f"data/1July/{exp["freq"]}Hz_amp{int(exp["amp"] * 10)}/{exp["freq"]}Hz_amp{int(exp["amp"]*10)}.wav"
-        extra_time = 0.5
+        extra_time = 1.0
         # recording
         record_device = find_h4()
         if record_device is not None:
             record_thread = threading.Thread(
                 target=record,
-                #args=(args.duration, args.filename, args.samplerate, record_device)
-                args=(args.duration+2*extra_time, filename, args.samplerate, args.channel, record_device)
+                args=(args.duration+2*extra_time, filename, args.samplerate, record_device)
             )
             record_thread.start()
         else:
             print("✗ Zoom H4 not connected. Playing without recording.")
         time.sleep(extra_time)
+
         # play vibration
         haptic_device = find_haptic_device()
         if haptic_device is None:
             raise RuntimeError("No 16-channel playback device found.")
-
         play_tone(matrix, samplerate=args.samplerate, device_id=haptic_device)
         time.sleep(extra_time)
 
         if record_device is not None:
             record_thread.join()
 
-
+        # wait for 10s for the next recording
+        time.sleep(10)
 
 
 
