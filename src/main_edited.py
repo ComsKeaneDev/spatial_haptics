@@ -85,9 +85,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     experiments = [
-        {"freq": 150, "amp": 0.4}
-        for _ in range(3)
+        {"freq": 50, "amp": 0.4}
     ]
+
+    experiments = [{"freq": f, "amp": 0.75} for f in range(20, 252, 2)]
 
     for i, exp in enumerate(experiments):
         print("freq", exp["freq"], "amp", exp["amp"], "ch", args.channel)
@@ -99,7 +100,7 @@ if __name__ == "__main__":
             sample_rate=args.samplerate
         )
         # prepare to save files into a folder
-        folder = f"data/2July_b1/{exp["freq"]}Hz_amp{int(exp["amp"]*10)}"
+        folder = f"data/4July_b4/{exp["freq"]}Hz_amp{int(exp["amp"]*10)}"
         if not os.path.exists(folder):
             os.makedirs(folder)
         filename = os.path.join(
@@ -132,7 +133,71 @@ if __name__ == "__main__":
 
         # wait for 10s for the next recording
         time.sleep(10)
-
-
-
+#
+# folders = [
+#     "data/4July_b8",
+#     "data/4July_b9"
+# ]
+#
+# experiments = [{"freq": f, "amp": 0.75} for f in range(20, 252, 2)]
+#
+# extra_time = 1.0
+#
+# for root_folder in folders:
+#     os.makedirs(root_folder, exist_ok=True)
+#     print(f"\n========== Starting sweep: {root_folder} ==========\n")
+#     for exp in experiments:
+#         freq = exp["freq"]
+#         amp = exp["amp"]
+#         print(f"freq={freq} Hz, amp={amp}, ch={args.channel}")
+#         matrix = generate_pure_sine(
+#             tone_duration=args.duration,
+#             amp=float(amp),
+#             freq=float(freq),
+#             channel=args.channel,
+#             sample_rate=args.samplerate
+#         )
+#         folder = os.path.join(
+#             root_folder,
+#             f"{freq}Hz_amp{int(amp * 10)}"
+#         )
+#         os.makedirs(folder, exist_ok=True)
+#         filename = os.path.join(
+#             folder,
+#             f"{freq}Hz_amp{int(amp * 10)}.wav"
+#         )
+#         record_device = find_h4()
+#         if record_device is not None:
+#             record_thread = threading.Thread(
+#                 target=record,
+#                 args=(
+#                     args.duration + 2 * extra_time,
+#                     filename,
+#                     args.samplerate,
+#                     record_device,
+#                 ),
+#             )
+#             record_thread.start()
+#         else:
+#             print("✗ Zoom H4 not connected. Playing without recording.")
+#         time.sleep(extra_time)
+#         # Play vibration
+#         haptic_device = find_haptic_device()
+#         if haptic_device is None:
+#             raise RuntimeError("No 16-channel playback device found.")
+#         play_tone(
+#             matrix,
+#             samplerate=args.samplerate,
+#             device_id=haptic_device
+#         )
+#
+#         time.sleep(extra_time)
+#         if record_device is not None:
+#             record_thread.join()
+#
+#         print(f"✓ Saved: {filename}")
+#         time.sleep(10)
+#
+#     print(f"\n========== Finished sweep: {root_folder} ==========\n")
+#
 

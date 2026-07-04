@@ -23,7 +23,6 @@ def dominant_frequency(data, fs, f_command=None):
         mask = ((xf >= f_command - 20) & (xf <= f_command + 20))
         peak_idx = np.argmax(yf[mask])
         return xf[mask][peak_idx]
-
     peak_idx = np.argmax(yf)
     return xf[peak_idx]
 

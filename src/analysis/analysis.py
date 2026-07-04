@@ -77,3 +77,7 @@ def analyse_folder_HT(folder_path, tstart, tend):
     return {"envelope_mean": np.mean(envelope_means),
         "envelope_std": np.std(envelope_means)
         }
+
+
+
+

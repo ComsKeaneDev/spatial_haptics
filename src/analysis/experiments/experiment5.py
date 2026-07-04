@@ -55,19 +55,19 @@ def search_peaks(time, delta):
 
 def find_settle_start(peak_candidate, delta, baseline, consecutive=3):
     peak_idx = peak_candidate[0]
-    threshold = baseline * 1.1
+    threshold = max(0.001, 0.05 * np.max(delta))
     for i in range(peak_idx, consecutive - 1, -1):
         if np.all(delta[i-consecutive+1:i+1] < threshold):
             return i
     return 0
 
-def find_settle_end(peak_candidate, delta, baseline, consecutive=3):
-    peak_idx = peak_candidate[-1]
-    threshold = baseline * 1.1
-    for i in range(peak_idx,len(delta)-consecutive + 1):
+def find_settle_end(peak_candidates, delta, baseline, consecutive=3):
+    peak_idx = peak_candidates[np.argmax(delta[peak_candidates])]
+    threshold = max(0.001, 0.05 * np.max(delta))
+    for i in range(peak_idx, len(delta) - consecutive):
         if np.all(delta[i:i+consecutive] < threshold):
-            return i+consecutive
-    return len(delta)-1
+            return i
+    return len(delta) - 1
 
 
 def plot_HT(envelope, frequency):
@@ -102,6 +102,9 @@ if __name__ == "__main__":
     frequency= result["instantaneous_frequency"]
     fs = result["fs"]
 
+    plot_HT(envelope, frequency)
+
+### Do not touch
     peaks, envelope_peaks = find_peak_envelope(envelope, fs, args.commanded_freq, plot=args.plot)
     moving_mean, delta= compute_moving_mean(envelope_peaks)
 
@@ -118,4 +121,4 @@ if __name__ == "__main__":
 
     print("settle time", time[point_end]-time[point_start])
     plot_derivative(time, delta, time[point_start], time[point_end])
-
+###
