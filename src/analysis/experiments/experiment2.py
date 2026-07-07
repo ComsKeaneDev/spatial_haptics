@@ -55,7 +55,7 @@ if __name__ == "__main__":
             print(f"\nFile: {wav_files[i]}")
             print("Candidate peaks:")
             for peak_freq in merged_peaks:
-                f_fit, f_err = fit_peak_frequency(xf, yf, peak_freq)
+                f_fit, f_err, _ = fit_peak_frequency(xf, yf, peak_freq)
                 print(f"Peak near {peak_freq:.2f} Hz " f"-> {f_fit:.2f} ± {f_err:.2f} Hz")
 
             ###

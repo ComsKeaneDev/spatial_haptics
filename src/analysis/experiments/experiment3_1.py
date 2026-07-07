@@ -51,9 +51,7 @@ def run_analysis(parent_folder, tstart, tend):
 
 
 def plot_all(folders, labels, tstart, tend):
-
     plt.figure(figsize=(5,5))
-
     plt.plot([0,1], [0,1], 'k--', color='black', linewidth=0.5)
     for i, folder in enumerate(folders):
         command, rms, rms_std = run_analysis(folder, tstart, tend)

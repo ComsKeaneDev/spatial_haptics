@@ -13,7 +13,8 @@ def plot_spectrum_FT(filename, tstart, tend, upper=300):
     data, meta = read_wav(filename)
     fs = meta["sample_rate"]
     data = extract_time_window(data, fs, tstart, tend)
-    f, t, Sxx = stft(data, fs=fs, window='hann', nperseg=32768, noverlap=24576)  # 75% of overlap
+    f, t, Sxx = stft(data, fs=fs, window='hann', nperseg=38400, noverlap=28800)  # 75% of overlap
+    # 38400 = 48000 * 0.8
     mask = f <= upper
     f_plot = f[mask]
     Sxx_plot = Sxx[mask, :]
@@ -27,8 +28,6 @@ def plot_spectrum_FT(filename, tstart, tend, upper=300):
     plt.show()
 
 
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--folder", required=True)
@@ -37,4 +36,5 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
     #plot_spectrum_FT(args.folder, args.tstart, args.tend)
+    # figure out what I want
 

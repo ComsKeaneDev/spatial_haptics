@@ -1,6 +1,7 @@
 import numpy as np 
 from scipy.signal import find_peaks
 from .fft import FFT
+from src.analysis.plotting import  fit_peak_frequency
 
 def RMS_energy(data):
     return np.sqrt(np.mean(np.abs(data) ** 2))
@@ -25,3 +26,20 @@ def merge_peaks(peaks, tolerance=5.0):
             current = [peak]
     merged.append(np.mean(current))
     return np.array(merged)
+
+def calculate_thd(data, fs, max_harmonic=5):
+    xf, yf = FFT(data, fs)
+    peaks_freq, _ = find_candidate_peaks(data, fs)
+    merged_peaks = merge_peaks(peaks_freq)
+    f1, _, A1 = fit_peak_frequency(xf, yf, merged_peaks[0])
+    # print(f"A1 = {A1:.6e}")
+    sum_sq = 0
+    for harmonic in range(2, max_harmonic+1):
+        expected = harmonic * f1
+        if expected > xf[-1]:
+            break
+        _, _, A_h = fit_peak_frequency(xf, yf, peak_freq=expected, window=5)
+        # print(f"H{harmonic}: {A_h:.6e} ({A_h / A1:.3f})")
+        sum_sq += A_h ** 2
+    thd = np.sqrt(sum_sq) / A1
+    return thd

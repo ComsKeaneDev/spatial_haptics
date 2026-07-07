@@ -17,17 +17,24 @@ def extract_frequency_from_foldername(folder_name):
         return float(match.group(1))
     return None
 
+def extract_amplitude_from_foldername(folder_name):
+    match = re.search(r"amp(\d+(?:\.\d+)?)", folder_name)
+    if match:
+        return float(match.group(1)) / 10.0
+    return None
+
 def run_analysis(parent_folder, tstart, tend):
     commanded_frequencies = []
-    measured_frequencies = []
+    measured_mean = []
+    measured_std = []
+
     subfolders = os.listdir(parent_folder)
     if not subfolders:
         print(f"No subfolders found in {parent_folder}")
         return
+
     for subfolder in subfolders:
-
         actual_freq = extract_frequency_from_foldername(subfolder)
-
         if actual_freq is None:
             print(f"Skipping folder {subfolder}")
             continue
@@ -36,30 +43,30 @@ def run_analysis(parent_folder, tstart, tend):
             continue
         try:
             result = analyse_folder(folder_path, actual_freq, tstart, tend)
-            individual_freqs = result["individual_frequencies"]
-
-            for freq in individual_freqs:
-                commanded_frequencies.append(actual_freq)
-                measured_frequencies.append(freq)
+            commanded_frequencies.append(actual_freq)
+            measured_mean.append(result["frequency_mean"])
+            measured_std.append(result["frequency_std"])
 
         except Exception as e:
             print(f"Error processing folder {subfolder}: {e}")
+
     idx = np.argsort(commanded_frequencies)
     commanded_frequencies = np.array(commanded_frequencies)[idx]
-    measured_frequencies = np.array(measured_frequencies)[idx]
-    return commanded_frequencies, measured_frequencies
+    measured_mean = np.array(measured_mean)[idx]
+    measured_std = np.array(measured_std)[idx]
+    return commanded_frequencies, measured_mean, measured_std
 
 
 def plot_all(folders, tstart, tend):
-    plt.figure(figsize=(6,6))
-    plt.plot([50,250], [50,250], 'k--', linewidth=0.5)
-
+    plt.figure(figsize=(8,8))
+    plt.plot([20,250], [20,250], 'k--', linewidth=0.5)
+    amp = extract_amplitude_from_foldername(folders[0])
     for i, folder in enumerate(folders):
-        command, measured = run_analysis(folder, tstart, tend)
-        plt.scatter(command, measured, marker='.', color='g')
+        command, measured_mean, measured_std  = run_analysis(folder, tstart, tend)
+        plt.errorbar(command, measured_mean, yerr=measured_std, fmt='.', capsize=3, label=f"Amp = {amp:.2f}")
     plt.xlabel("Commanded Frequency (Hz)")
     plt.ylabel("Measured Frequency (Hz)")
-    plt.legend()
+    plt.legend(loc="upper left")
     plt.tight_layout()
     plt.show()
 

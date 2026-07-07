@@ -1,4 +1,5 @@
 import numpy as np 
+from scipy.optimize import curve_fit
 
 def FFT(data, sample_rate):
     yf = np.fft.rfft(data)
