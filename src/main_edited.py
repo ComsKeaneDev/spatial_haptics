@@ -5,6 +5,7 @@ import argparse
 from scipy.io.wavfile import write
 import time
 import os
+from itertools import product
 
 num_channels = 16
 haptic_device_id = 0
@@ -78,19 +79,23 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='Multi-Speaker Spatialiser with FIXED Device Selection')
     parser.add_argument("--duration", type=float, default=10, help="Total duration of recording in seconds")
     parser.add_argument("--samplerate", type=int, default=48000, help="sampling rate of recording in Hz (96000 by default)")
-    #parser.add_argument("--frequency", type=float, help="Frequency of recording in Hz")
     parser.add_argument("--channel", type=int, default = 1, help="Channel")
     parser.add_argument("--amplitude", type=float, default= 0.4, help="Amplitude")
-    #parser.add_argument("--saved_filename", type=str, required=True, help="Filename of recording")
     args = parser.parse_args()
 
+
+    # experiments = [{"freq": f, "amp": 0.1} for f in range(15, 250, 20)]
+    frequencies = range(15, 501, 5)
+    amplitudes = [0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
+    repetitions = range(1, 4)
+
     experiments = [
-        {"freq": 50, "amp": 0.4}
+        {"freq": f, "amp": a, "rep": r}
+        for f, a, r in product(frequencies, amplitudes, repetitions)
     ]
 
-    experiments = [{"freq": f, "amp": 0.75} for f in range(20, 252, 2)]
-
-    for i, exp in enumerate(experiments):
+    #for i, exp in enumerate(experiments):
+    for exp in experiments:
         print("freq", exp["freq"], "amp", exp["amp"], "ch", args.channel)
         matrix = generate_pure_sine(
             tone_duration=args.duration,
@@ -99,13 +104,25 @@ if __name__ == "__main__":
             channel=args.channel,
             sample_rate=args.samplerate
         )
-        # prepare to save files into a folder
-        folder = f"data/4July_b4/{exp["freq"]}Hz_amp{int(exp["amp"]*10)}"
-        if not os.path.exists(folder):
-            os.makedirs(folder)
+        # # prepare to save files into a folder
+        # folder = f"data/16July_b6/{exp["freq"]}Hz_amp{exp['amp']*10}"
+        # if not os.path.exists(folder):
+        #     os.makedirs(folder)
+        # filename = os.path.join(
+        #     folder,
+        #     f"{exp['freq']}Hz_amp{exp['amp']*10}_rep{i}.wav"
+        # )
+        folder = os.path.join(
+            "data",
+            "16July_b1",
+            f"{exp['freq']:03d}Hz",
+            f"amp_{exp['amp']:.2f}"
+        )
+        os.makedirs(folder, exist_ok=True)
+
         filename = os.path.join(
             folder,
-            f"{exp['freq']}Hz_amp{int(exp['amp'] * 10)}_rep{i}.wav"
+            f"rep{exp['rep']}.wav"
         )
 
         extra_time = 1.0

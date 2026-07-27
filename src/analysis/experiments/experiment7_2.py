@@ -57,8 +57,9 @@ def plot_all(folder, tstart, tend):
     plt.figure(figsize=(10,6))
     freq, thd, thd_std = run_analysis(folder, tstart, tend)
     plt.errorbar(freq, 100*thd, yerr=100*thd_std, fmt='.', capsize=3)
+    plt.axhline(y=5, color='r', linestyle='-')
     plt.xlabel("Commanded Frequency (Hz)")
-    plt.ylabel("THD (%)")
+    plt.ylabel("Harmonic Energy Ratio")
     plt.tight_layout()
     plt.show()
 

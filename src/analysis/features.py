@@ -33,13 +33,14 @@ def calculate_thd(data, fs, max_harmonic=5):
     merged_peaks = merge_peaks(peaks_freq)
     f1, _, A1 = fit_peak_frequency(xf, yf, merged_peaks[0])
     # print(f"A1 = {A1:.6e}")
-    sum_sq = 0
+    total_power = A1**2
     for harmonic in range(2, max_harmonic+1):
         expected = harmonic * f1
         if expected > xf[-1]:
             break
         _, _, A_h = fit_peak_frequency(xf, yf, peak_freq=expected, window=5)
         # print(f"H{harmonic}: {A_h:.6e} ({A_h / A1:.3f})")
-        sum_sq += A_h ** 2
-    thd = np.sqrt(sum_sq) / A1
-    return thd
+        total_power += A_h ** 2
+    harmonic_power = total_power - A1**2
+    hpr = harmonic_power / total_power
+    return hpr

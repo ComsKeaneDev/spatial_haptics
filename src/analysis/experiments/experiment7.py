@@ -72,12 +72,15 @@ if __name__ == "__main__":
     f1, err1, A1 = fit_peak_frequency(xf, yf, merged_peaks[0])
     print(f"Fundamental : {f1:.3f} ± {err1:.3f} Hz")
     print(f"Amplitude   : {A1:.8f}")
-    sum_sq = 0
+    total_power = A1 ** 2
     for harmonic in range(2, 7):
         expected = harmonic * f1
         if expected > xf[-1]:
             break
         _, _, A_h = fit_peak_frequency(xf, yf, peak_freq=expected, window=5)
-        sum_sq += A_h ** 2
-    thd = np.sqrt(sum_sq) / A1
-    print(f"THD = {100 * thd:.2f}%")
+        total_power += A_h ** 2
+    harmonic_power = total_power - A1 ** 2
+    hpr = harmonic_power / total_power
+    print(f"THD = {100 * hpr:.2f}%")
+
+
