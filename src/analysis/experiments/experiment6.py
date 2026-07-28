@@ -35,6 +35,5 @@ if __name__ == "__main__":
     parser.add_argument("--tend", type=float, default=6.0)
 
     args = parser.parse_args()
-    #plot_spectrum_FT(args.folder, args.tstart, args.tend)
-    # figure out what I want
+
 

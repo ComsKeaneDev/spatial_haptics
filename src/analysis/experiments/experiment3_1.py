@@ -11,12 +11,6 @@ import numpy as np
 
 
 
-# def extract_amplitude_from_foldername(folder_name):
-#     match = re.search(r"amp(\d+(?:\.\d+)?)", folder_name)
-#     if match:
-#         return float(match.group(1))
-#     return None
-
 def extract_amplitude_from_foldername(folder_name):
     match = re.search(r"amp_(\d+(?:\.\d+)?)", folder_name)
     if match:
@@ -27,7 +21,6 @@ def run_analysis(parent_folder, tstart, tend):
     commanded_amplitudes = []
     measured_rms = []
     std_rms = []
-
     subfolders = os.listdir(parent_folder)
     if not subfolders:
         print(f"No subfolders found in {parent_folder}")
@@ -39,7 +32,6 @@ def run_analysis(parent_folder, tstart, tend):
         folder_path = os.path.join(parent_folder, subfolder)
         if not os.path.isdir(folder_path):
             continue
-
         try:
             result = analyse_folder(folder_path, actual_amp, tstart, tend)
             commanded_amplitudes.append(actual_amp)
@@ -99,7 +91,7 @@ def plot_individual(folders, labels, tstart, tend):
         slope = np.sum(command_fit * rms_fit) / np.sum(command_fit**2)
         fit = slope * command_fit
 
-        # Goodness of fit
+        # R^2
         ss_res = np.sum((rms_fit - fit)**2)
         ss_tot = np.sum((rms_fit - np.mean(rms_fit))**2)
         r2 = 1 - ss_res / ss_tot
@@ -114,15 +106,12 @@ def plot_individual(folders, labels, tstart, tend):
 
         ax.set_xlabel("Commanded Amplitude (a.u.)")
         ax.set_ylabel("Measured RMS (a.u.)")
-        ax.text(
-            0.05,
-            0.95,
+        ax.text(0.05,0.95,
             f"Slope = {slope:.2f} ± {display_se:.2f}\n$R^2$ = {display_r2:.2f}",
             transform=ax.transAxes,
             fontsize=10,
             va='top',
-            bbox=dict(facecolor='white', alpha=0.8, edgecolor='none')
-        )
+            bbox=dict(facecolor='white', alpha=0.8, edgecolor='none'))
         ax.set_ylim(-0.02, 0.5)
         plt.tight_layout()
         plt.show()
@@ -158,16 +147,11 @@ def plot_gain(root_folder, tstart, tend):
 
     plt.figure(figsize=(7,4))
     plt.errorbar(freq, gain, yerr=gain_err, fmt='.', capsize=3)
-
     plt.xlabel("Frequency (Hz)")
     plt.ylabel("Gain")
     plt.tight_layout()
     plt.show()
-    return (
-        np.array(freq)[idx],
-        np.array(gain)[idx],
-        np.array(gain_err)[idx]
-    )
+    return (np.array(freq)[idx], np.array(gain)[idx], np.array(gain_err)[idx])
 
 def plot_gain_fit(freq, gain, gain_err):
     mask = (freq >= 100) & (freq <= 400)

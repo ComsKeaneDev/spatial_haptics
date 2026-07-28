@@ -106,8 +106,6 @@ if __name__ == "__main__":
     #parser.add_argument("--plot", action="store_true")
     parser.add_argument("--tstart", type=float, default=0.0)
     parser.add_argument("--tend", type=float, default=6.0)
-    #parser.add_argument("--duration", type=float, default=0.05)
-    #parser.add_argument("--commanded_freq", type=float, required=True, help="Commanded vibration frequency (Hz)")
 
     args = parser.parse_args()
     frequencies, settling_times, amp = load_settling_time(args.folder, args.tstart, args.tend)
