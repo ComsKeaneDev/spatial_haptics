@@ -8,19 +8,6 @@ from src.analysis.fft import FFT, extract_time_window
 from src.analysis.features import find_candidate_peaks, merge_peaks
 from src.analysis.plotting import  fit_peak_frequency
 
-# def extract_frequency_from_foldername(folder_name):
-#     match = re.search(r"(\d+(?:\.\d+)?)", folder_name)
-#     if match:
-#         return float(match.group(1))
-#     return None
-#
-# def extract_amplitude_from_foldername(folder_name):
-#     match = re.search(r"amp(\d+(?:\.\d+)?)", folder_name)
-#     if match:
-#         return float(match.group(1))
-#     return None
-
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

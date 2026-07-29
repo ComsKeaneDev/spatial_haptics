@@ -92,4 +92,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     #plot_all(args.folder, args.tstart, args.tend)
-    plot_individual(args.folder, args.tstart, args.tend, 0.5)
+    plot_individual(args.folder, args.tstart, args.tend, 0.2)

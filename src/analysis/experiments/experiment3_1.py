@@ -8,7 +8,7 @@ import os
 import re
 import matplotlib.pyplot as plt
 import numpy as np
-
+from scipy.optimize import curve_fit
 
 
 def extract_amplitude_from_foldername(folder_name):
@@ -16,6 +16,14 @@ def extract_amplitude_from_foldername(folder_name):
     if match:
         return float(match.group(1))
     return None
+
+def frf(f, K, fn, zeta):
+    r = f / fn
+    return K / np.sqrt((1 - r**2)**2 + (2*zeta*r)**2)
+
+# def frf(f, K, fn, zeta):
+#     r = f / fn
+#     return K * r / np.sqrt((1-r**2)**2 + (2*zeta*r)**2)
 
 def run_analysis(parent_folder, tstart, tend):
     commanded_amplitudes = []
@@ -47,20 +55,12 @@ def run_analysis(parent_folder, tstart, tend):
 
 
 def plot_all(folders, labels, tstart, tend):
-    # plt.figure(figsize=(5,5))
-    # plt.plot([0,1], [0,1], 'k--', color='black', linewidth=0.5)
     plt.figure(figsize=(5, 5))
-    # max_amp = max([run_analysis(folder, tstart, tend)[0].max() for folder in folders])
-    # plt.plot([0, max_amp], [0, max_amp], 'k--', linewidth=1, label='Ideal')
 
     for i, folder in enumerate(folders):
         command, rms, rms_std = run_analysis(folder, tstart, tend)
         slope = np.sum(command * rms) / np.sum(command**2)
         fit = slope * command
-
-        # command_norm = command / np.max(command)
-        # rms_norm = rms / np.max(rms)
-        # plt.errorbar(command_norm, rms_norm, yerr=rms_std/np.max(rms), fmt='.', label=f"{labels[i]} Hz")
         plt.errorbar(command, rms, yerr=rms_std, fmt='.', capsize=3, label=f"{labels[i]} Hz")
         x = np.linspace(0, command.max(), 100)
         y = slope * x
@@ -71,8 +71,6 @@ def plot_all(folders, labels, tstart, tend):
         ss_tot = np.sum((rms - np.mean(fit)) ** 2)
         r2 = 1 - ss_res / ss_tot
         print(f"{labels[i]:.0f} Hz: gain = {slope:.3f}, R² = {r2:.4f}")
-    # plt.xlabel('Commanded Amplitude (a.u.)')
-    # plt.ylabel('Normalised Measured Amplitude (a.u.)')
     plt.xlabel("Commanded Amplitude (a.u.)")
     plt.ylabel("Measured RMS (a.u.)")
     plt.axis("equal")
@@ -154,9 +152,11 @@ def plot_gain(root_folder, tstart, tend):
     return (np.array(freq)[idx], np.array(gain)[idx], np.array(gain_err)[idx])
 
 def plot_gain_fit(freq, gain, gain_err):
-    mask = (freq >= 100) & (freq <= 400)
+    #mask = (freq >= 80) & (freq <= 400)
+    mask = (freq < 400)
     coeff, cov = np.polyfit(freq[mask], gain[mask], 3, cov=True)
-    x = np.linspace(100, 400, 300)
+    #x = np.linspace(80, 400, 300)
+    x = np.linspace(15, 400, 200)
     y = np.polyval(coeff, x)
     pred = np.polyval(coeff, freq[mask])
     ss_res = np.sum((gain[mask] - pred)**2)
@@ -179,6 +179,21 @@ def plot_gain_fit(freq, gain, gain_err):
     plt.tight_layout()
     plt.show()
 
+def plot_gain_fit2(freq, gain, gain_err):
+    p0 = [0.3, 470, 0.05]  # initial guess
+    popt, pcov = curve_fit(frf, freq, gain, p0=p0)
+    #K, fn, zeta = popt
+    f_fit = np.linspace(freq.min(), freq.max(), 500)
+    plt.figure(figsize=(6, 4))
+    plt.errorbar(freq, gain, yerr=gain_err, fmt='.', capsize=3, label="Data")
+    plt.plot(f_fit, frf(f_fit, *popt), label='Harmonic oscillator')
+    plt.xlabel("Frequency (Hz)")
+    plt.ylabel("Gain")
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--parent_folders",  nargs="+", required= True, help="Path to the directories containing frequency subfolders")
@@ -191,3 +206,4 @@ if __name__ == "__main__":
     #plot_individual(args.parent_folders, args.labels, args.tstart, args.tend)
     data = plot_gain(args.parent_folders[0], args.tstart, args.tend)
     plot_gain_fit(data[0], data[1], data[2])
+    #plot_gain_fit2(data[0], data[1], data[2])
