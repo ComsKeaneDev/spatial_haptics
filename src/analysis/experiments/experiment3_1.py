@@ -21,10 +21,6 @@ def frf(f, K, fn, zeta):
     r = f / fn
     return K / np.sqrt((1 - r**2)**2 + (2*zeta*r)**2)
 
-# def frf(f, K, fn, zeta):
-#     r = f / fn
-#     return K * r / np.sqrt((1-r**2)**2 + (2*zeta*r)**2)
-
 def run_analysis(parent_folder, tstart, tend):
     commanded_amplitudes = []
     measured_rms = []

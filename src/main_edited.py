@@ -92,7 +92,6 @@ if __name__ == "__main__":
         for f, a, r in product(frequencies, amplitudes, repetitions)
     ]
 
-    #for i, exp in enumerate(experiments):
     for exp in experiments:
         print("freq", exp["freq"], "amp", exp["amp"], "ch", args.channel)
         matrix = generate_pure_sine(
@@ -102,14 +101,7 @@ if __name__ == "__main__":
             channel=args.channel,
             sample_rate=args.samplerate
         )
-        # # prepare to save files into a folder
-        # folder = f"data/16July_b6/{exp["freq"]}Hz_amp{exp['amp']*10}"
-        # if not os.path.exists(folder):
-        #     os.makedirs(folder)
-        # filename = os.path.join(
-        #     folder,
-        #     f"{exp['freq']}Hz_amp{exp['amp']*10}_rep{i}.wav"
-        # )
+
         folder = os.path.join(
             "data",
             "16July_b1",
@@ -140,4 +132,19 @@ if __name__ == "__main__":
             record_thread.join()
 
         time.sleep(10)
+
+# contact mic is a failure
+# IEPE sensor
+
+# USB deck data acquisition device
+# transmission coefficient
+# computer system that can transmit data to human (Computer interface) try to understand to i.e. speaker how useful it is
+# how this device is reliable
+# H4
+# contact mic
+# transducer
+# all characteristics
+# talk about each components
+# holistic use of this
+# 
 

@@ -116,7 +116,7 @@ def load_settling_time(parent_folder, tstart, tend, selected_amp=0.01):
             settling_std.append(np.std(settle_times, ddof=1))
     return (np.array(frequencies), np.array(amplitudes), np.array(settling_mean), np.array(settling_std),)
 
-def power_law(x, r, A):
+def power_law(x, A, r):
     return A * x**(-r)
 
 def plot_settling_time(freqs, amps, settle_mean, settle_std):

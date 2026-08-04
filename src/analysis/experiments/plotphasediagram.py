@@ -6,7 +6,6 @@ from binascii import a2b_qp
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as colors
-from matplotlib.colors import to_rgba
 
 
 
